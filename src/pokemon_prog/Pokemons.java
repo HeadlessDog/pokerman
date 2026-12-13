@@ -1,0 +1,151 @@
+package pokemon_prog;
+
+import java.io.Serializable;
+import java.util.Random;
+
+import javax.swing.ImageIcon;
+
+abstract class Pokemons implements Serializable{
+	private static final long serialVersionUID = -2413415899928070561L;
+	private static final Random RANDOM = new Random();
+	
+	private String name;
+	private int basehp;
+	private int maxhp;
+	private int currenthp;
+	private int level;
+	private int exp;
+	private String type;
+	private boolean paralysis, burn, poison, sleep, freeze, unconscious;
+	private int paralysisLength, burnLength, poisonLength, sleepLength;
+	private ImageIcon image;
+	private int killBaseExp;
+	private String expGroup;
+	
+	protected Pokemons(String name, int basehp, String type, ImageIcon image,
+			String expGroup, int killBaseExp) {
+		this.name = name;
+		this.maxhp = basehp;
+		this.basehp = basehp;
+		resetHp();
+		this.type = type;
+		this.image = image;
+		this.expGroup = expGroup;
+		this.killBaseExp = killBaseExp;
+		this.level = 1;
+		this.exp =0;
+		paralysisLength =0;
+		burnLength=0;
+		poisonLength=0;
+		sleepLength=0;
+	}
+	
+	public String getName() {return name;}
+	public int getMaxHp() {return maxhp;}
+	public int getHp() {return currenthp;}
+	public int getLevel() {return level;}
+	public int getExp() {return exp;}
+	public int getExpToLevelUp() {return LevelUpGroups.getExpToNextLevel(level, expGroup);} 
+	public int getDeathExp() {return killBaseExp*level/7;}
+	public String getType() {return type;}
+	public boolean[] getStatus() {return new boolean[] {paralysis, burn, poison, sleep, freeze, unconscious};}
+	public ImageIcon getImage() {return image;}
+	
+	protected void resetHp() {
+		currenthp = maxhp;
+	}
+	
+	protected void resetStatus() {
+		unconscious = false;;
+		paralysis = false;
+		burn = false;
+		poison = false;
+		sleep = false;
+		freeze = false;
+	}
+	
+	protected boolean levelUp() {
+		int oldLevel = level;
+		int requiredExp = LevelUpGroups.getExpToNextLevel(level, expGroup);
+		while(exp>=requiredExp) {
+			level++;
+			exp -=requiredExp;
+			requiredExp = LevelUpGroups.getExpToNextLevel(level, expGroup);
+		}
+		if(oldLevel < level)
+			return true;
+		else return false;
+	}
+	
+	protected void cycleEffect() {
+		if(paralysis) {paralysisLength--;}
+		if(burn) {takeDamage(maxhp/16); burnLength--;}
+		if(poison) {takeDamage(maxhp/8); poisonLength--;}
+		if(sleep) {sleepLength--;}
+		if(freeze) {freeze = between(0, 100) <= 20;}
+	}
+	
+	protected boolean canAttack() {
+		if(sleep || freeze) return false;
+		else if(paralysis) return between(0, 100) >= 25;
+		else return true;
+	}
+	
+	public void applyEffect(String effect, int length) {
+		switch(effect) {
+		case "paralysis":{ paralysis =true; paralysisLength =length;break;}
+		case "burn":{ burn =true; burnLength =length;break;}
+		case "poison":{ poison =true; poisonLength =length;break;}
+		case "sleep":{ sleep =true; sleepLength =length;break;}
+		case "freeze":{ freeze =true;break;}
+		}
+	}
+	
+	public void removeEffect(String effect) {
+		switch(effect) {
+		case "paralysis":{ paralysis =false; paralysisLength =0;break;}
+		case "burn":{ burn =false; burnLength =0;break;}
+		case "poison":{ poison =false; poisonLength =0;break;}
+		case "sleep":{ sleep =false; sleepLength =0;break;}
+		case "freeze":{ freeze =false;break;}
+		}
+	}
+	
+	protected int between(int min, int max) {
+        return RANDOM.nextInt(max - min + 1) + min;
+    }
+	
+	protected void takeDamage(int damage) {		
+		int newhp = currenthp-damage;
+		currenthp = Math.max(0, newhp);
+		
+		if(currenthp <= 0) {
+			currenthp =0;
+			resetStatus();
+			unconscious = true;
+			return;
+		}
+	}
+	
+	public boolean attemptDamage(int damage) {
+		boolean dodged = between(0, 100) <= 25;
+		
+		if(!dodged) { takeDamage(damage); return true;}
+		else return false;
+	}
+	
+	public boolean addExp(int newExp) {
+		exp += newExp;
+		return levelUp();
+	}
+	
+	public abstract String[] getMove1Data(); // move name, move damage, move status effect, status effect length, move min level
+	public abstract String[] getMove2Data();
+	public abstract String[] getMove3Data();
+	public abstract String[] getMove4Data();
+	
+	public abstract String[] doMove1(); // move damage, move status, move status length
+	public abstract String[] doMove2();
+	public abstract String[] doMove3();
+	public abstract String[] doMove4();
+}
