@@ -17,7 +17,8 @@ abstract class Pokemons implements Serializable{
 	private int exp;
 	private String type;
 	private boolean paralysis, burn, poison, sleep, freeze, unconscious;
-	private int paralysisLength, burnLength, poisonLength, sleepLength;
+	private int sleepLength;
+	private int attack, defense;
 	private ImageIcon image;
 	private int killBaseExp;
 	private String expGroup;
@@ -34,15 +35,15 @@ abstract class Pokemons implements Serializable{
 		this.killBaseExp = killBaseExp;
 		this.level = 1;
 		this.exp =0;
-		paralysisLength =0;
-		burnLength=0;
-		poisonLength=0;
 		sleepLength=0;
+		attack = 0;
+		defense = 0;
 	}
 	
 	public String getName() {return name;}
 	public int getMaxHp() {return maxhp;}
 	public int getHp() {return currenthp;}
+	public int getDefense() {return defense;}
 	public int getLevel() {return level;}
 	public int getExp() {return exp;}
 	public int getExpToLevelUp() {return LevelUpGroups.getExpToNextLevel(level, expGroup);} 
@@ -71,6 +72,7 @@ abstract class Pokemons implements Serializable{
 			level++;
 			exp -=requiredExp;
 			requiredExp = LevelUpGroups.getExpToNextLevel(level, expGroup);
+			maxhp = 2*basehp*level/100 + level+10;
 		}
 		if(oldLevel < level)
 			return true;
@@ -78,10 +80,9 @@ abstract class Pokemons implements Serializable{
 	}
 	
 	protected void cycleEffect() {
-		if(paralysis) {paralysisLength--;}
-		if(burn) {takeDamage(maxhp/16); burnLength--;}
-		if(poison) {takeDamage(maxhp/8); poisonLength--;}
-		if(sleep) {sleepLength--;}
+		if(burn) takeDamage(maxhp/16);
+		if(poison) takeDamage(maxhp/8);
+		if(sleep) {sleepLength--; if(sleepLength<=0)sleep =false;}
 		if(freeze) {freeze = between(0, 100) <= 20;}
 	}
 	
@@ -91,23 +92,25 @@ abstract class Pokemons implements Serializable{
 		else return true;
 	}
 	
-	public void applyEffect(String effect, int length) {
+	public void applyEffect(String effect) {
 		switch(effect) {
-		case "paralysis":{ paralysis =true; paralysisLength =length;break;}
-		case "burn":{ burn =true; burnLength =length;break;}
-		case "poison":{ poison =true; poisonLength =length;break;}
-		case "sleep":{ sleep =true; sleepLength =length;break;}
-		case "freeze":{ freeze =true;break;}
+		case "paralysis":paralysis =true;break;
+		case "burn":burn =true;break;
+		case "poison":poison =true;break;
+		case "sleep":sleep =true; sleepLength =3;break;
+		case "freeze":freeze =true;break;
+		default:break;
 		}
 	}
 	
 	public void removeEffect(String effect) {
 		switch(effect) {
-		case "paralysis":{ paralysis =false; paralysisLength =0;break;}
-		case "burn":{ burn =false; burnLength =0;break;}
-		case "poison":{ poison =false; poisonLength =0;break;}
-		case "sleep":{ sleep =false; sleepLength =0;break;}
-		case "freeze":{ freeze =false;break;}
+		case "paralysis":paralysis =false;break;
+		case "burn":burn =false;break;
+		case "poison":poison =false;break;
+		case "sleep":sleep =false; sleepLength =0;break;
+		case "freeze":freeze =false;break;
+		default:break;
 		}
 	}
 	
@@ -127,6 +130,13 @@ abstract class Pokemons implements Serializable{
 		}
 	}
 	
+	protected double calculateOutgoingDamage(String defendingType, double power, double opposedDefense) {
+		double baseDamage = (2*(double)level/5)+2;
+		double unmodifiedDamage = ((baseDamage*power*((double)attack/opposedDefense))/50)+2;
+		double modifiedDamage = unmodifiedDamage*TypeInteractions.getInteraction(type, defendingType);
+		return modifiedDamage;
+	}
+	
 	public boolean attemptDamage(int damage) {
 		boolean dodged = between(0, 100) <= 25;
 		
@@ -139,13 +149,28 @@ abstract class Pokemons implements Serializable{
 		return levelUp();
 	}
 	
-	public abstract String[] getMove1Data(); // move name, move damage, move status effect, status effect length, move min level
+	public void changeAttack(int newAttack) {
+		attack = Math.min(Math.max(-6, attack += newAttack), 6);
+	}
+	public void changeDefense(int newDefense) {
+		defense = Math.min(Math.max(-6, attack += newDefense), 6);
+	}
+	
+	public abstract String[] getMove1Data(int level); // move name, desc, move power, move status effect, move min level
 	public abstract String[] getMove2Data();
 	public abstract String[] getMove3Data();
 	public abstract String[] getMove4Data();
+	public abstract String[] getMove5Data();
+	public abstract String[] getMove6Data();
+	public abstract String[] getMove7Data();
+	public abstract String[] getMove8Data();
 	
-	public abstract String[] doMove1(); // move damage, move status, move status length
-	public abstract String[] doMove2();
-	public abstract String[] doMove3();
-	public abstract String[] doMove4();
+	public abstract String[] doMove1(String defendingType, int opposedDefense); // move damage, move status
+	public abstract String[] doMove2(String defendingType, int opposedDefense);
+	public abstract String[] doMove3(String defendingType, int opposedDefense);
+	public abstract String[] doMove4(String defendingType, int opposedDefense);
+	public abstract String[] doMove5(String defendingType, int opposedDefense);
+	public abstract String[] doMove6(String defendingType, int opposedDefense);
+	public abstract String[] doMove7(String defendingType, int opposedDefense);
+	public abstract String[] doMove8(String defendingType, int opposedDefense);
 }
