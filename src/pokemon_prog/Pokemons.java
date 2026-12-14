@@ -157,13 +157,13 @@ abstract class Pokemons implements Serializable{
 	}
 	
 	public abstract String[] getMove1Data(int level); // move name, desc, move power, move status effect, move min level
-	public abstract String[] getMove2Data();
-	public abstract String[] getMove3Data();
-	public abstract String[] getMove4Data();
-	public abstract String[] getMove5Data();
-	public abstract String[] getMove6Data();
-	public abstract String[] getMove7Data();
-	public abstract String[] getMove8Data();
+	public abstract String[] getMove2Data(int level);
+	public abstract String[] getMove3Data(int level);
+	public abstract String[] getMove4Data(int level);
+	public abstract String[] getMove5Data(int level);
+	public abstract String[] getMove6Data(int level);
+	public abstract String[] getMove7Data(int level);
+	public abstract String[] getMove8Data(int level);
 	
 	public abstract String[] doMove1(String defendingType, int opposedDefense); // move damage, move status
 	public abstract String[] doMove2(String defendingType, int opposedDefense);
