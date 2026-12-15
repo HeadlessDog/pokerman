@@ -51,7 +51,7 @@ public class Pokedatnis {
 			if(choice == null || choice.equals("Quit")) return;
 			
 			if(choice.equals(options[0])) {
-				//...
+				
 			} else {
 				Pokemons pokemon = pickPokemon(roster);
 				if(pokemon != null) inspectPokemon(pokemon);
@@ -225,5 +225,65 @@ public class Pokedatnis {
 	public String battleLine(Pokemons p, String name) {
 		return name + " (Lv " + p.getLevel() + ")  HP " + p.getHp() + "/" + p.getMaxHp()
 				+ "  ATK " + p.getAttack() + "  DEF " + p.getDefense() + "  Status: " + statusText(p);
+	}
+	
+	public boolean fight(Pokemons player, Pokemons wild) {
+		String myName = "Your " + player.getName(), wildName = "Wild " + wild.getName();
+		List<Integer> mySlots = availableMoves(player);
+		List<Integer> wildSlots = availableMoves(wild);
+		
+		String[] options = new String[mySlots.size() + 1];
+		for(int i = 0; i < mySlots.size(); i++)
+			options[i] = getMoveData(player, mySlots.get(i))[0];
+		options[options.length - 1] = "Run";
+		
+		String log = "A " + wildName + " appeared!\n";
+		while(player.getHp() > 0 && wild.getHp() > 0) {
+			if(player.canAttack()) {
+				String choice = displayList("Battle", log + "\n" + battleLine(player, myName) + "\n"
+						+ battleLine(wild, wildName) + "\n\nChoose a move:", options);
+				if(choice == null || choice.equals("Run")) {
+					displayMessage("Battle", "You got away safely.");
+					return false;
+				}
+				int slot = mySlots.get(Arrays.asList(options).indexOf(choice));
+				log = playMove(player, slot, wild, myName, wildName) + "\n";
+			} else {
+				log += myName + " can't move!\n";
+			}
+			
+			if(wild.getHp() > 0) {
+				if(wild.canAttack()) {
+					int slot = wildSlots.get(RANDOM.nextInt(wildSlots.size()));
+					log += playMove(wild, slot, player, wildName, myName) + "\n";
+				} else {
+					log += wildName + " can't move!\n";
+				}
+			}
+			
+			if(player.getHp() > 0 && wild.getHp() > 0)
+				log += statusTick(player, myName) + statusTick(wild, wildName);
+		}
+		
+		boolean won = player.getHp() > 0;
+		displayMessage("Battle", log + "\n" + (won ? wildName + " fainted!" : myName + " fainted... You blacked out."));
+		return won;
+	}
+	
+	public void walkThroughWild(List<Pokemons> roster) {
+		Pokemons player = pickPokemon(roster);
+		if(player == null) return;
+		
+		Pokemons wild = createWildPokemon(player.getLevel());
+		boolean won = fight(player, wild);
+		
+		if(won) {
+			int exp = wild.getDeathExp();
+			boolean leveledUp = player.addExp(exp);
+			displayMessage("Victory", "Your " + player.getName() + " gained " + exp + " EXP!"
+					+ (leveledUp ? "\nIt grew to level " + player.getLevel() + "!" : ""));
+			attemptCatch(player, wild, roster);
+		}
+		healPokemon(player);
 	}
 }
