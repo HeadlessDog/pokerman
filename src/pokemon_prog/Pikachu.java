@@ -36,7 +36,7 @@ public class Pikachu extends Pokemons {
 		String name = "Thunder Shock";
 		String desc = "An Electric-type attack. Has a one-in-ten chance of paralyzing the target.";
 		String power = "40";
-		int minLevel = 0;
+		int minLevel = 2;
 		if(level < minLevel)
 			return null;
 		else
