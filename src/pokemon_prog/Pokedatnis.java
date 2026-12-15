@@ -231,6 +231,7 @@ public class Pokedatnis {
 		portraitPanel.add(portraitLabel, BorderLayout.CENTER);
 		overview.add(portraitPanel, BorderLayout.WEST);
 
+		JPanel statsContainer = new JPanel(new BorderLayout(6, 6));
 		JPanel statsPanel = new JPanel(new GridLayout(0, 2, 8, 8));
 		statsPanel.setBorder(BorderFactory.createTitledBorder("Statistics"));
 		statsPanel.add(createInspectStat("Level", Integer.toString(pokemon.getLevel())));
@@ -238,9 +239,17 @@ public class Pokedatnis {
 		statsPanel.add(createInspectStat("HP", pokemon.getHp() + " / " + pokemon.getMaxHp()));
 		statsPanel.add(createInspectStat("Attack", Integer.toString(pokemon.getAttack())));
 		statsPanel.add(createInspectStat("Defense", Integer.toString(pokemon.getDefense())));
-		statsPanel.add(createInspectStat("Catch chance", pokemon.getBaseCatchChance() + "%"));
+		double catchRate = pokemon.getBaseCatchChance()
+		        * (1 + 1 / 100.0)
+		        * (1 - 1 / 200.0);
+
+		catchRate = Math.max(1, Math.min(95, catchRate));
+
+		statsPanel.add(createInspectStat("Catch chance (Lv. 1)", Math.round(catchRate) + "%"));
 		statsPanel.add(createInspectStat("Status", statusText(pokemon)));
-		overview.add(statsPanel, BorderLayout.CENTER);
+
+		statsContainer.add(statsPanel, BorderLayout.CENTER);
+		overview.add(statsContainer, BorderLayout.CENTER);
 
 		// Each currently available move gets its own card with description and power.
 		JPanel movesPanel = new JPanel(new BorderLayout(6, 6));

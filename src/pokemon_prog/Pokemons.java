@@ -28,7 +28,7 @@ abstract class Pokemons implements Serializable{
 	protected Pokemons(String name, int basehp, String type, ImageIcon image,
 			String expGroup, int killBaseExp, int baseAttack, int baseDefense, int baseCatchChance) {
 		this.name = name;
-		this.maxhp = basehp;
+		this.maxhp = calculateMaxHp(level);
 		this.basehp = basehp;
 		resetHp();
 		this.type = type;
@@ -86,7 +86,7 @@ abstract class Pokemons implements Serializable{
 			level++;
 			exp -=requiredExp;
 			
-			maxhp = (4*basehp+15)*level/100 + level+10;
+			maxhp = calculateMaxHp(level);
 			currenthp=maxhp;
 			
 			requiredExp = LevelUpGroups.getExpToNextLevel(level, expGroup);
@@ -145,6 +145,10 @@ abstract class Pokemons implements Serializable{
 			unconscious = true;
 			return;
 		}
+	}
+	
+	private int calculateMaxHp(int pokemonLevel) {
+		return ((2 * basehp + 15) * pokemonLevel) / 100 + pokemonLevel + 10;
 	}
 	
 	protected double calculateOutgoingDamage(String defendingType, double power, double opposedDefense) {
