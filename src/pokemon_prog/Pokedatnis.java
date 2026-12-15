@@ -1,14 +1,16 @@
 package pokemon_prog;
 
+import java.awt.Image;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
+import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 
 public class Pokedatnis {
-	private static final String[] allSpecies = {"Pikachu"};
+	private static final String[] allSpecies = {"Pikachu", "Eevee", "Charmander", "Squirtle", "Bulbasaur", "Spheal", "Machop", "Ekans", "Sandshrew", "Pidgey", "Abra", "Caterpie", "Geodude", "Gastly", "Dratini", "Murkrow", "Aron", "Clefairy"};
 	private static final Random RANDOM = new Random();
 	
 	public static void main(String[] args) {
@@ -43,6 +45,10 @@ public class Pokedatnis {
 		JOptionPane.showMessageDialog(null, text, title, JOptionPane.PLAIN_MESSAGE);
 	}
 	
+	public void displayMessage(String title, String text, ImageIcon image) {
+		JOptionPane.showMessageDialog(null, text, title, JOptionPane.PLAIN_MESSAGE, image);
+	}
+	
 	
 	public void mainMenu(List<Pokemons> roster) {
 		String[] options = {"Walk through the wild", "Inspect a Pokemon", "Quit"};
@@ -51,7 +57,7 @@ public class Pokedatnis {
 			if(choice == null || choice.equals("Quit")) return;
 			
 			if(choice.equals(options[0])) {
-				
+				walkThroughWild(roster);
 			} else {
 				Pokemons pokemon = pickPokemon(roster);
 				if(pokemon != null) inspectPokemon(pokemon);
@@ -62,8 +68,24 @@ public class Pokedatnis {
 	
 	public Pokemons createPokemonObject(String species) {
 		switch(species) {
-		case "Pikachu":return new Pikachu();
-		//...
+		case "Pikachu": return new Pikachu();
+		case "Eevee": return new Eevee();
+		case "Charmander": return new Charmander();
+		case "Squirtle": return new Squirtle();
+		case "Bulbasaur": return new Bulbasaur();
+		case "Spheal": return new Spheal();
+		case "Machop": return new Machop();
+		case "Ekans": return new Ekans();
+		case "Sandshrew": return new Sandshrew();
+		case "Pidgey": return new Pidgey();
+		case "Abra": return new Abra();
+		case "Caterpie": return new Caterpie();
+		case "Geodude": return new Geodude();
+		case "Gastly": return new Gastly();
+		case "Dratini": return new Dratini();
+		case "Murkrow": return new Murkrow();
+		case "Aron": return new Aron();
+		case "Clefairy": return new Clefairy();
 		default: return null;
 		}
 	}
@@ -103,10 +125,9 @@ public class Pokedatnis {
 				+ "\nLevel: " + lvl + "   EXP: " + pokemon.getExp() + "/" + pokemon.getExpToLevelUp()
 				+ "\nHP: " + pokemon.getHp() + "/" + pokemon.getMaxHp()
 				+ "\nAttack: " + pokemon.getAttack() + "   Defense: " + pokemon.getDefense()
-				+ "\nCatch chance: " + pokemon.getBaseCatchChance() + "%"
 				+ "\nStatus: " + statusText(pokemon)
 				+ "\n\nMoves:" + moveText;
-		displayMessage(pokemon.getName(), text);
+		displayMessage(pokemon.getName(), text, new ImageIcon(pokemon.getImage().getImage().getScaledInstance(200, -1, Image.SCALE_SMOOTH)));
 	}
 	
 	public String[] getMoveData(Pokemons p, int slot) {
