@@ -1,5 +1,6 @@
 package pokemon_prog;
 
+import java.awt.Image;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -14,12 +15,10 @@ public class Pokedatnis {
 	public static void main(String[] args) {
 		List<Pokemons> roster = new ArrayList<>();
 		roster.add(createPokemonObject("Pikachu"));
-		pickPokemon(roster);
-		inspectPokemon(roster.get(0));
-		
+		inspectPokemon(pickPokemon(roster));	
 	}
 	
-	public void displayText(String title,  String text) {
+	public static void displayText(String title,  String text) {
 		JOptionPane.showMessageDialog(null, text, title, JOptionPane.PLAIN_MESSAGE);
 	}
 	
@@ -76,13 +75,13 @@ public class Pokedatnis {
 				+ "\nAttack: " + pokemon.getAttack() + "   Defense: " + pokemon.getDefense()
 				+ "\nStatus: " + statuses
 				+ "\n\nMoves:" + moveText;
-		displayText(pokemon.getName(), text, pokemon.getImage());
+		displayText(pokemon.getName(), text, new ImageIcon(pokemon.getImage().getImage().getScaledInstance(200, -1, Image.SCALE_SMOOTH)));
 	}
 	
 	
 	public static Pokemons pickPokemon(List<Pokemons> roster) {
 		if(roster.isEmpty()) {
-			JOptionPane.showMessageDialog(null, "Your roster is empty.");
+			displayText("Oops!", "Your roster is empty.");
 			return null;
 		}
 		String[] labels = new String[roster.size()];
