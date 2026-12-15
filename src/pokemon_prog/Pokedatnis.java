@@ -12,11 +12,13 @@ import javax.swing.JOptionPane;
 public class Pokedatnis {
 	private static final String[] allSpecies = {"Pikachu", "Eevee", "Charmander", "Squirtle", "Bulbasaur", "Spheal", "Machop", "Ekans", "Sandshrew", "Pidgey", "Abra", "Caterpie", "Geodude", "Gastly", "Dratini", "Murkrow", "Aron", "Clefairy"};
 	private static final Random RANDOM = new Random();
+	private static final String SAVE_FILE = "pokemon_save.dat";
 	
 	public static void main(String[] args) {
 		Pokedatnis game = new Pokedatnis();
-		List<Pokemons> roster = new ArrayList<>();
-		roster.add(new Pikachu());
+		ArrayList<Pokemons> roster = Serialization.Deserialize(SAVE_FILE);
+		if (roster.isEmpty())
+			roster.add(new Pikachu());
 		game.mainMenu(roster);
 	}
 	
@@ -51,18 +53,40 @@ public class Pokedatnis {
 	
 	
 	public void mainMenu(List<Pokemons> roster) {
-		String[] options = {"Walk through the wild", "Inspect a Pokemon", "Quit"};
+		String[] options = {"Walk through the wild", "Inspect a Pokemon", "Delete all user data", "Quit"};
 		while(true) {
 			String choice = displayOptions("Pokemon", "What would you like to do?", options);
-			if(choice == null || choice.equals("Quit")) return;
+			if(choice == null || choice.equals("Quit")) {
+				saveRoster(roster);
+				return;
+			}
 			
 			if(choice.equals(options[0])) {
 				walkThroughWild(roster);
+			} else if(choice.equals(options[2])) {
+				deleteAllUserData(roster);
 			} else {
 				Pokemons pokemon = pickPokemon(roster);
 				if(pokemon != null) inspectPokemon(pokemon);
 			}
 		}
+	}
+	
+	private void saveRoster(List<Pokemons> roster) {
+		Serialization.Serialize(new ArrayList<Pokemons>(roster), SAVE_FILE);
+	}
+
+	private void deleteAllUserData(List<Pokemons> roster) {
+		int answer = JOptionPane.showConfirmDialog(null,
+				"This will permanently delete your saved Pokemon and progress.\n"
+				+ "A new game will start with a fresh Pikachu. Are you sure?",
+				"Delete all user data", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+		if(answer != JOptionPane.YES_OPTION) return;
+
+		if(!Serialization.Delete(SAVE_FILE)) return;
+		roster.clear();
+		roster.add(new Pikachu());
+		displayMessage("User data deleted", "Your saved data has been deleted. A new game has started.");
 	}
 	
 	

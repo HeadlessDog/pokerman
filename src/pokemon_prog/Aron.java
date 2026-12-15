@@ -6,7 +6,7 @@ public class Aron extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Aron() {
-		super("Aron", 50, "Steel", new ImageIcon("assets/aron.png"), "Slow", 66, 70, 100, 180);
+		super("Aron", 50, "Steel", new ImageIcon("assets/aron.jpg"), "Slow", 66, 70, 100, 180);
 	}
 
 	public String[] getMove1Data(int level) {

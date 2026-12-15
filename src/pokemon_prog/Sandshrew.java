@@ -6,7 +6,7 @@ public class Sandshrew extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Sandshrew() {
-		super("Sandshrew", 50, "Ground", new ImageIcon("assets/sandshrew.png"), "Medium Fast", 60, 75, 85, 255);
+		super("Sandshrew", 50, "Ground", new ImageIcon("assets/sandshrew.jpg"), "Medium Fast", 60, 75, 85, 255);
 	}
 
 	public String[] getMove1Data(int level) {

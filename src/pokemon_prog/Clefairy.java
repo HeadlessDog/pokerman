@@ -6,7 +6,7 @@ public class Clefairy extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Clefairy() {
-		super("Clefairy", 70, "Fairy", new ImageIcon("assets/clefairy.png"), "Fast", 113, 45, 48, 150);
+		super("Clefairy", 70, "Fairy", new ImageIcon("assets/clefairy.jpg"), "Fast", 113, 45, 48, 150);
 	}
 
 	public String[] getMove1Data(int level) {

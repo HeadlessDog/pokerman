@@ -6,7 +6,7 @@ public class Eevee extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Eevee() {
-		super("Eevee", 55, "Normal", new ImageIcon("assets/eevee.png"), "Medium Fast", 65, 55, 50, 45);
+		super("Eevee", 55, "Normal", new ImageIcon("assets/eevee.jpg"), "Medium Fast", 65, 55, 50, 45);
 	}
 
 	public String[] getMove1Data(int level) {

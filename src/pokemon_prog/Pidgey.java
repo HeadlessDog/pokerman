@@ -6,7 +6,7 @@ public class Pidgey extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Pidgey() {
-		super("Pidgey", 40, "Flying", new ImageIcon("assets/pidgey.png"), "Medium Slow", 50, 45, 40, 255);
+		super("Pidgey", 40, "Flying", new ImageIcon("assets/pidgey.jpg"), "Medium Slow", 50, 45, 40, 255);
 	}
 
 	public String[] getMove1Data(int level) {

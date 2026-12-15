@@ -6,7 +6,7 @@ public class Gastly extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Gastly() {
-		super("Gastly", 30, "Ghost", new ImageIcon("assets/gastly.png"), "Medium Slow", 62, 35, 30, 190);
+		super("Gastly", 30, "Ghost", new ImageIcon("assets/gastly.jpg"), "Medium Slow", 62, 35, 30, 190);
 	}
 
 	public String[] getMove1Data(int level) {

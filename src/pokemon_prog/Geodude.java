@@ -6,7 +6,7 @@ public class Geodude extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Geodude() {
-		super("Geodude", 40, "Rock", new ImageIcon("assets/geodude.png"), "Medium Slow", 60, 80, 100, 255);
+		super("Geodude", 40, "Rock", new ImageIcon("assets/geodude.jpg"), "Medium Slow", 60, 80, 100, 255);
 	}
 
 	public String[] getMove1Data(int level) {

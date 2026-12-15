@@ -6,7 +6,7 @@ public class Ekans extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Ekans() {
-		super("Ekans", 35, "Poison", new ImageIcon("assets/ekans.png"), "Medium Fast", 58, 60, 44, 255);
+		super("Ekans", 35, "Poison", new ImageIcon("assets/ekans.jpg"), "Medium Fast", 58, 60, 44, 255);
 	}
 
 	public String[] getMove1Data(int level) {

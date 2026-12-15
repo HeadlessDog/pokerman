@@ -6,7 +6,7 @@ public class Machop extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Machop() {
-		super("Machop", 70, "Fighting", new ImageIcon("assets/machop.png"), "Medium Slow", 61, 80, 50, 180);
+		super("Machop", 70, "Fighting", new ImageIcon("assets/machop.jpg"), "Medium Slow", 61, 80, 50, 180);
 	}
 
 	public String[] getMove1Data(int level) {

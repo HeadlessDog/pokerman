@@ -6,7 +6,7 @@ public class Murkrow extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Murkrow() {
-		super("Murkrow", 60, "Dark", new ImageIcon("assets/murkrow.png"), "Medium Slow", 81, 85, 42, 30);
+		super("Murkrow", 60, "Dark", new ImageIcon("assets/murkrow.jpg"), "Medium Slow", 81, 85, 42, 30);
 	}
 
 	public String[] getMove1Data(int level) {

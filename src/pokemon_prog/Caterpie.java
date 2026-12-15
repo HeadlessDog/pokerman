@@ -6,7 +6,7 @@ public class Caterpie extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Caterpie() {
-		super("Caterpie", 45, "Bug", new ImageIcon("assets/caterpie.png"), "Medium Fast", 39, 30, 35, 255);
+		super("Caterpie", 45, "Bug", new ImageIcon("assets/caterpie.jpg"), "Medium Fast", 39, 30, 35, 255);
 	}
 
 	public String[] getMove1Data(int level) {
