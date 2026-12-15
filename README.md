@@ -11,3 +11,5 @@ Spēlē var cīnīties, ķert un audzināt savus pokemonus.
 7. Kad uzvari cīņu, tev ir iespēja mēģināt noķert pokemonu. Katram pokemonam ir atšķirīga noķeršanas iespēja, ko izmaina tavs un pretējā pokemona ļīmenis.
 8. Arī uzvarot cīņu, tavs pokemons iegūst pieredzi, kas palielina tā līmeni.
 9. Paceļoties līmenim, pokemons atklāj dažādas spēcīgākas kustības.
+
+Tavi pokemoni tiek saglabāti izejot no spēlēs. Ja vēlies vari attiestatīt savus datus.
