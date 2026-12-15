@@ -1,30 +1,23 @@
 package pokemon_prog;
 
-import java.awt.Image;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
-import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 
 public class Pokedatnis {
 	private static final String[] allSpecies = {"Pikachu"};
-	private static final String[] allStatuses = {"paralysis", "burn", "poison", "sleep", "freeze", "unconscious"};
+	private static final Random RANDOM = new Random();
 	
 	public static void main(String[] args) {
+		Pokedatnis game = new Pokedatnis();
 		List<Pokemons> roster = new ArrayList<>();
-		roster.add(createPokemonObject("Pikachu"));
-		inspectPokemon(pickPokemon(roster));	
+		roster.add(new Pikachu());
+		game.mainMenu(roster);
 	}
 	
-	public static void displayText(String title,  String text) {
-		JOptionPane.showMessageDialog(null, text, title, JOptionPane.PLAIN_MESSAGE);
-	}
-	
-	public static void displayText(String title,  String text, ImageIcon image) {
-		JOptionPane.showMessageDialog(null, text, title, JOptionPane.PLAIN_MESSAGE, image);
-	}
 	
 	public String displayOptions(String title,String text, String[] options) {
 		int answerIdx= JOptionPane.showOptionDialog(null,
@@ -33,10 +26,11 @@ public class Pokedatnis {
 				JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
 				null,
 				options, options[0]);
+		if(answerIdx < 0) return null; // dialog closed
 		return options[answerIdx];
 	}
 	
-	public static String displayList(String title,String text, String[] options) {
+	public String displayList(String title,String text, String[] options) {
 		return (String)JOptionPane.showInputDialog(null,
 				text, 
 				title,
@@ -45,7 +39,28 @@ public class Pokedatnis {
 				options, options[0]);
 	}
 	
-	public static Pokemons createPokemonObject(String species) {
+	public void displayMessage(String title, String text) {
+		JOptionPane.showMessageDialog(null, text, title, JOptionPane.PLAIN_MESSAGE);
+	}
+	
+	
+	public void mainMenu(List<Pokemons> roster) {
+		String[] options = {"Walk through the wild", "Inspect a Pokemon", "Quit"};
+		while(true) {
+			String choice = displayOptions("Pokemon", "What would you like to do?", options);
+			if(choice == null || choice.equals("Quit")) return;
+			
+			if(choice.equals(options[0])) {
+				//...
+			} else {
+				Pokemons pokemon = pickPokemon(roster);
+				if(pokemon != null) inspectPokemon(pokemon);
+			}
+		}
+	}
+	
+	
+	public Pokemons createPokemonObject(String species) {
 		switch(species) {
 		case "Pikachu":return new Pikachu();
 		//...
@@ -53,35 +68,9 @@ public class Pokedatnis {
 		}
 	}
 	
-	public static void inspectPokemon(Pokemons pokemon) {
-		boolean[] status = pokemon.getStatus();
-		String statuses = "";
-		
-		for(int i = 0; i < status.length; i++)
-			if(status[i]) statuses += allStatuses[i] + " ";
-		if(statuses.isEmpty()) statuses = "none";
-		
-		int lvl = pokemon.getLevel();
-		String[][] moves = {pokemon.getMove1Data(lvl), pokemon.getMove2Data(lvl), pokemon.getMove3Data(lvl),
-				pokemon.getMove4Data(lvl), pokemon.getMove5Data(lvl), pokemon.getMove6Data(lvl),
-				pokemon.getMove7Data(lvl), pokemon.getMove8Data(lvl)};
-		String moveText = "";
-		for(String[] move : moves)
-			if(move != null) moveText += "\n- " + move[0] + " (power " + (move[2] == null ? "-" : move[2]) + ")";
-		
-		String text = pokemon.getName() + " (" + pokemon.getType() + ")"
-				+ "\nLevel: " + lvl + "   EXP: " + pokemon.getExp() + "/" + pokemon.getExpToLevelUp()
-				+ "\nHP: " + pokemon.getHp() + "/" + pokemon.getMaxHp()
-				+ "\nAttack: " + pokemon.getAttack() + "   Defense: " + pokemon.getDefense()
-				+ "\nStatus: " + statuses
-				+ "\n\nMoves:" + moveText;
-		displayText(pokemon.getName(), text, new ImageIcon(pokemon.getImage().getImage().getScaledInstance(200, -1, Image.SCALE_SMOOTH)));
-	}
-	
-	
-	public static Pokemons pickPokemon(List<Pokemons> roster) {
+	public Pokemons pickPokemon(List<Pokemons> roster) {
 		if(roster.isEmpty()) {
-			displayText("Oops!", "Your roster is empty.");
+			displayMessage("Roster", "Your roster is empty.");
 			return null;
 		}
 		String[] labels = new String[roster.size()];
@@ -89,8 +78,75 @@ public class Pokedatnis {
 			labels[i] = (i+1) + ": " + roster.get(i).getName() + " (Lv " + roster.get(i).getLevel() + ")";
 		
 		String choice = displayList("Roster", "Choose a Pokemon:", labels);
-		if(choice == null) return null;
+		if(choice == null) return null; // dialog cancelled
 		return roster.get(Arrays.asList(labels).indexOf(choice));
 	}
+	
+	public String statusText(Pokemons pokemon) {
+		String[] names = {"paralysis", "burn", "poison", "sleep", "freeze", "unconscious"};
+		boolean[] status = pokemon.getStatus();
+		String text = "";
+		for(int i = 0; i < status.length; i++)
+			if(status[i]) text += names[i] + " ";
+		return text.isEmpty() ? "none" : text.trim();
+	}
+	
+	public void inspectPokemon(Pokemons pokemon) {
+		int lvl = pokemon.getLevel();
+		String moveText = "";
+		for(int slot : availableMoves(pokemon)) {
+			String[] move = getMoveData(pokemon, slot);
+			moveText += "\n- " + move[0] + " (power " + (move[2] == null ? "-" : move[2]) + ")";
+		}
+		
+		String text = pokemon.getName() + " (" + pokemon.getType() + ")"
+				+ "\nLevel: " + lvl + "   EXP: " + pokemon.getExp() + "/" + pokemon.getExpToLevelUp()
+				+ "\nHP: " + pokemon.getHp() + "/" + pokemon.getMaxHp()
+				+ "\nAttack: " + pokemon.getAttack() + "   Defense: " + pokemon.getDefense()
+				+ "\nCatch chance: " + pokemon.getBaseCatchChance() + "%"
+				+ "\nStatus: " + statusText(pokemon)
+				+ "\n\nMoves:" + moveText;
+		displayMessage(pokemon.getName(), text);
+	}
+	
+	public String[] getMoveData(Pokemons p, int slot) {
+		int lvl = p.getLevel();
+		switch(slot) {
+		case 1: return p.getMove1Data(lvl);
+		case 2: return p.getMove2Data(lvl);
+		case 3: return p.getMove3Data(lvl);
+		case 4: return p.getMove4Data(lvl);
+		case 5: return p.getMove5Data(lvl);
+		case 6: return p.getMove6Data(lvl);
+		case 7: return p.getMove7Data(lvl);
+		case 8: return p.getMove8Data(lvl);
+		default: return null;
+		}
+	}
+	
+	public String[] useMove(Pokemons user, int slot, Pokemons target) {
+		String type = target.getType();
+		int def = target.getDefense();
+		switch(slot) {
+		case 1: return user.doMove1(type, def);
+		case 2: return user.doMove2(type, def);
+		case 3: return user.doMove3(type, def);
+		case 4: return user.doMove4(type, def);
+		case 5: return user.doMove5(type, def);
+		case 6: return user.doMove6(type, def);
+		case 7: return user.doMove7(type, def);
+		case 8: return user.doMove8(type, def);
+		default: return null;
+		}
+	}
+	
+	public List<Integer> availableMoves(Pokemons p) {
+		List<Integer> slots = new ArrayList<>();
+		for(int slot = 1; slot <= 8; slot++)
+			if(getMoveData(p, slot) != null) slots.add(slot);
+		return slots;
+	}
+	
+	
 	
 }

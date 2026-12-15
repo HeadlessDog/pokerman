@@ -19,13 +19,14 @@ abstract class Pokemons implements Serializable{
 	private boolean paralysis, burn, poison, sleep, freeze, unconscious;
 	private int sleepLength;
 	private int baseAttack, baseDefense;
+	private int baseCatchChance;
 	private int attack, defense;
 	private ImageIcon image;
 	private int killBaseExp;
 	private String expGroup;
 	
 	protected Pokemons(String name, int basehp, String type, ImageIcon image,
-			String expGroup, int killBaseExp, int baseAttack, int baseDefense) {
+			String expGroup, int killBaseExp, int baseAttack, int baseDefense, int baseCatchChance) {
 		this.name = name;
 		this.maxhp = basehp;
 		this.basehp = basehp;
@@ -38,6 +39,7 @@ abstract class Pokemons implements Serializable{
 		this.exp =0;
 		this.baseAttack = baseAttack;
 		this.baseDefense = baseDefense;
+		this.baseCatchChance = baseCatchChance;
 		sleepLength=0;
 		resetAD();
 	}
@@ -49,6 +51,7 @@ abstract class Pokemons implements Serializable{
 	public int getAttack() {return attack;}
 	public int getBaseDefense() {return baseDefense;}
 	public int getBaseAttack() {return baseAttack;}
+	public int getBaseCatchChance() {return baseCatchChance;}
 	public int getSleepLength() {return sleepLength;}
 	public int getLevel() {return level;}
 	public int getExp() {return exp;}
