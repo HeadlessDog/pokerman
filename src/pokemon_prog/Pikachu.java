@@ -6,7 +6,7 @@ public class Pikachu extends Pokemons {
 	private static final long serialVersionUID = -3798434616429341358L;
 
 	public Pikachu() {
-		super ("Pikachu", 35, "Electric", new ImageIcon("assets/elektriskaisPImg.jpg"), "Medium Fast", 82);
+		super ("Pikachu", 35, "Electric", new ImageIcon("assets/elektriskaisPImg.jpg"), "Medium Fast", 82, 55, 40);
 		
 	}
 	
@@ -34,7 +34,7 @@ public class Pikachu extends Pokemons {
 
 	public String[] getMove3Data(int level) {
 		String name = "Thunder Shock";
-		String desc = "A move that charms the target into complacency, sharply reducing its Attack power.";
+		String desc = "An Electric-type attack. Has a one-in-ten chance of paralyzing the target.";
 		String power = "40";
 		int minLevel = 0;
 		if(level < minLevel)
@@ -87,9 +87,9 @@ public class Pikachu extends Pokemons {
 		int damage = (int)calculateOutgoingDamage(defendingType, 40, opposedDefense);
 		boolean inflictsStatus = between(0,100) <= 10;
 		if(inflictsStatus)
-			return new String[] {Integer.toString(damage), "paralysis"};
+			return new String[] {Integer.toString(damage), "paralysis", null, null};
 		else
-			return new String[] {Integer.toString(damage), null};
+			return new String[] {Integer.toString(damage), null, null, null};
 	}
 
 	@Override

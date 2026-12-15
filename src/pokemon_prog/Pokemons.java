@@ -18,13 +18,14 @@ abstract class Pokemons implements Serializable{
 	private String type;
 	private boolean paralysis, burn, poison, sleep, freeze, unconscious;
 	private int sleepLength;
+	private int baseAttack, baseDefense;
 	private int attack, defense;
 	private ImageIcon image;
 	private int killBaseExp;
 	private String expGroup;
 	
 	protected Pokemons(String name, int basehp, String type, ImageIcon image,
-			String expGroup, int killBaseExp) {
+			String expGroup, int killBaseExp, int baseAttack, int baseDefense) {
 		this.name = name;
 		this.maxhp = basehp;
 		this.basehp = basehp;
@@ -35,15 +36,20 @@ abstract class Pokemons implements Serializable{
 		this.killBaseExp = killBaseExp;
 		this.level = 1;
 		this.exp =0;
+		this.baseAttack = baseAttack;
+		this.baseDefense = baseDefense;
 		sleepLength=0;
-		attack = 0;
-		defense = 0;
+		resetAD();
 	}
 	
 	public String getName() {return name;}
 	public int getMaxHp() {return maxhp;}
 	public int getHp() {return currenthp;}
 	public int getDefense() {return defense;}
+	public int getAttack() {return attack;}
+	public int getBaseDefense() {return baseDefense;}
+	public int getBaseAttack() {return baseAttack;}
+	public int getSleepLength() {return sleepLength;}
 	public int getLevel() {return level;}
 	public int getExp() {return exp;}
 	public int getExpToLevelUp() {return LevelUpGroups.getExpToNextLevel(level, expGroup);} 
@@ -54,6 +60,11 @@ abstract class Pokemons implements Serializable{
 	
 	protected void resetHp() {
 		currenthp = maxhp;
+	}
+	
+	public void resetAD() {
+		attack = baseAttack;
+		defense = baseDefense;
 	}
 	
 	protected void resetStatus() {
@@ -71,15 +82,18 @@ abstract class Pokemons implements Serializable{
 		while(exp>=requiredExp) {
 			level++;
 			exp -=requiredExp;
+			
+			maxhp = (4*basehp+15)*level/100 + level+10;
+			currenthp=maxhp;
+			
 			requiredExp = LevelUpGroups.getExpToNextLevel(level, expGroup);
-			maxhp = 2*basehp*level/100 + level+10;
 		}
 		if(oldLevel < level)
 			return true;
 		else return false;
 	}
 	
-	protected void cycleEffect() {
+	public void cycleEffect() {
 		if(burn) takeDamage(maxhp/16);
 		if(poison) takeDamage(maxhp/8);
 		if(sleep) {sleepLength--; if(sleepLength<=0)sleep =false;}
@@ -150,10 +164,15 @@ abstract class Pokemons implements Serializable{
 	}
 	
 	public void changeAttack(int newAttack) {
-		attack = Math.min(Math.max(-6, attack += newAttack), 6);
+		int minAttack = Math.max(0, baseAttack-6);
+		int maxAttack = baseAttack+6;
+		
+		attack = Math.min(Math.max(minAttack, attack += newAttack), maxAttack);
 	}
 	public void changeDefense(int newDefense) {
-		defense = Math.min(Math.max(-6, attack += newDefense), 6);
+		int minDefense = Math.max(0, baseDefense-6);
+		int maxDefense = baseDefense+6;
+		defense = Math.min(Math.max(minDefense, defense += newDefense), maxDefense);
 	}
 	
 	public abstract String[] getMove1Data(int level); // move name, desc, move power, move status effect, move min level
