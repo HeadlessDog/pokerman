@@ -147,6 +147,83 @@ public class Pokedatnis {
 		return slots;
 	}
 	
+	public void healPokemon(Pokemons p) {
+		p.resetHp();
+		p.resetStatus();
+		p.resetAD();
+	}
 	
+	public String statusTick(Pokemons p, String name) {
+		int before = p.getHp();
+		p.cycleEffect();
+		return p.getHp() < before ? name + " lost " + (before - p.getHp()) + " HP to its status.\n" : "";
+	}
 	
+	public double catchChance(Pokemons player, Pokemons wild) {
+		double chance = wild.getBaseCatchChance() * (1 + player.getLevel() / 100.0) * (1 - wild.getLevel() / 200.0);
+		return Math.max(1, Math.min(95, chance));
+	}
+	
+	public void attemptCatch(Pokemons player, Pokemons wild, List<Pokemons> roster) {
+		double chance = catchChance(player, wild);
+		String answer = displayOptions("Catch", "Try to catch the wild " + wild.getName() + " (Lv " + wild.getLevel()
+				+ ")?\nCatch chance: " + Math.round(chance) + "%", new String[] {"Throw ball", "Leave"});
+		if(!"Throw ball".equals(answer)) return;
+		
+		if(RANDOM.nextDouble() * 100 < chance) {
+			healPokemon(wild);
+			roster.add(wild);
+			displayMessage("Catch", "Gotcha! " + wild.getName() + " (Lv " + wild.getLevel() + ") joined your roster!");
+		} else {
+			displayMessage("Catch", "Oh no! " + wild.getName() + " broke free and ran away!");
+		}
+	}
+	
+	public Pokemons createWildPokemon(int playerLevel) {
+		Pokemons wild = createPokemonObject(allSpecies[RANDOM.nextInt(allSpecies.length)]);
+		int level = Math.max(1, playerLevel + RANDOM.nextInt(5) - 2);
+		
+		int guard = 0; // levels are gained through exp
+		while(wild.getLevel() < level && guard++ < 200)
+			wild.addExp(wild.getExpToLevelUp());
+		return wild;
+	}
+	
+	public String playMove(Pokemons user, int slot, Pokemons target, String userName, String targetName) {
+		String log = userName + " used " + getMoveData(user, slot)[0] + "! ";
+		String[] r = useMove(user, slot, target); // {damage, status, attackChange, defenseChange}
+		
+		if(r == null || (r[0] == null && r[1] == null && r[2] == null && r[3] == null))
+			return log + "It had no effect.";
+		
+		int damage = r[0] == null ? 0 : Integer.parseInt(r[0]);
+		if(r[0] != null && damage == 0)
+			return log + "It doesn't affect " + targetName + "...";
+		
+		// attemptDamage rolls the dodge chance; 0 damage is used for moves that only apply effects
+		if(!target.attemptDamage(damage))
+			return log + targetName + " dodged!";
+		
+		if(r[0] != null) log += "It dealt " + damage + " damage. ";
+		if(target.getHp() > 0) { // a fainted target gets no effects
+			if(r[1] != null) {
+				target.applyEffect(r[1]);
+				log += targetName + " got " + r[1] + ". ";
+			}
+			if(r[2] != null) {
+				target.changeAttack(Integer.parseInt(r[2]));
+				log += targetName + "'s attack changed by " + r[2] + ". ";
+			}
+			if(r[3] != null) {
+				target.changeDefense(Integer.parseInt(r[3]));
+				log += targetName + "'s defense changed by " + r[3] + ". ";
+			}
+		}
+		return log;
+	}
+	
+	public String battleLine(Pokemons p, String name) {
+		return name + " (Lv " + p.getLevel() + ")  HP " + p.getHp() + "/" + p.getMaxHp()
+				+ "  ATK " + p.getAttack() + "  DEF " + p.getDefense() + "  Status: " + statusText(p);
+	}
 }
