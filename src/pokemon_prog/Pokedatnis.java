@@ -1,13 +1,21 @@
 package pokemon_prog;
 
-import java.awt.Image;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.awt.Image;
 
+import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.JPanel;
+import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
 
 public class Pokedatnis {
 	private static final String[] allSpecies = {"Pikachu", "Eevee", "Charmander", "Squirtle", "Bulbasaur", "Spheal", "Machop", "Ekans", "Sandshrew", "Pidgey", "Abra", "Caterpie", "Geodude", "Gastly", "Dratini", "Murkrow", "Aron", "Clefairy"};
@@ -18,7 +26,7 @@ public class Pokedatnis {
 		Pokedatnis game = new Pokedatnis();
 		ArrayList<Pokemons> roster = Serialization.Deserialize(SAVE_FILE);
 		if (roster.isEmpty())
-			roster.add(new Pikachu());
+			roster.add(new Pikachu()); // New game: give the player a starter Pokemon.
 		game.mainMenu(roster);
 	}
 	
@@ -42,13 +50,68 @@ public class Pokedatnis {
 				null,
 				options, options[0]);
 	}
+
+	// Displays both combatants and their current battle information in the move menu.
+	private String displayBattleOptions(Pokemons player, Pokemons wild, String text, String[] options) {
+		JPanel battlePanel = createBattlePanel(player, wild, text);
+		Object choice = JOptionPane.showInputDialog(null, battlePanel, "Battle",
+				JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
+		return choice == null ? null : choice.toString();
+	}
+
+	// Shows the same two-Pokemon layout for battle messages, including the final result.
+	private void displayBattleMessage(Pokemons player, Pokemons wild, String text) {
+		JOptionPane.showMessageDialog(null, createBattlePanel(player, wild, text),
+				"Battle", JOptionPane.PLAIN_MESSAGE);
+	}
+
+	private JPanel createBattlePanel(Pokemons player, Pokemons wild, String text) {
+		JPanel panel = new JPanel(new BorderLayout(10, 10));
+		JTextArea message = new JTextArea(text);
+		message.setEditable(false);
+		message.setLineWrap(true);
+		message.setWrapStyleWord(true);
+		message.setOpaque(false);
+		message.setRows(4);
+		message.setColumns(52);
+		panel.add(message, BorderLayout.NORTH);
+
+		JPanel pokemonRow = new JPanel(new GridLayout(1, 2, 12, 0));
+		pokemonRow.add(createBattlePokemonCard(player, "Your Pokemon"));
+		pokemonRow.add(createBattlePokemonCard(wild, "Opponent"));
+		panel.add(pokemonRow, BorderLayout.CENTER);
+		return panel;
+	}
+
+	private JPanel createBattlePokemonCard(Pokemons pokemon, String heading) {
+		JPanel card = new JPanel(new BorderLayout(5, 5));
+		card.setBorder(BorderFactory.createTitledBorder(heading));
+
+		JLabel name = new JLabel(pokemon.getName() + " (Lv " + pokemon.getLevel() + ")",
+				SwingConstants.CENTER);
+		card.add(name, BorderLayout.NORTH);
+
+		ImageIcon image = null;
+		if (pokemon.getImage() != null && pokemon.getImage().getIconWidth() > 0) {
+			image = new ImageIcon(pokemon.getImage().getImage()
+					.getScaledInstance(200, -1, Image.SCALE_SMOOTH));
+		}
+		JLabel imageLabel = image == null
+				? new JLabel("Image unavailable", SwingConstants.CENTER)
+				: new JLabel(image, SwingConstants.CENTER);
+		card.add(imageLabel, BorderLayout.CENTER);
+
+		JLabel details = new JLabel("<html><div style='text-align:center'>"
+				+ "HP: " + pokemon.getHp() + "/" + pokemon.getMaxHp()
+				+ "<br>ATK: " + pokemon.getAttack() + " | DEF: " + pokemon.getDefense()
+				+ "<br>Status: " + statusText(pokemon)
+				+ "</div></html>", SwingConstants.CENTER);
+		card.add(details, BorderLayout.SOUTH);
+		return card;
+	}
 	
 	public void displayMessage(String title, String text) {
 		JOptionPane.showMessageDialog(null, text, title, JOptionPane.PLAIN_MESSAGE);
-	}
-	
-	public void displayMessage(String title, String text, ImageIcon image) {
-		JOptionPane.showMessageDialog(null, text, title, JOptionPane.PLAIN_MESSAGE, image);
 	}
 	
 	
@@ -71,7 +134,7 @@ public class Pokedatnis {
 			}
 		}
 	}
-	
+
 	private void saveRoster(List<Pokemons> roster) {
 		Serialization.Serialize(new ArrayList<Pokemons>(roster), SAVE_FILE);
 	}
@@ -138,20 +201,118 @@ public class Pokedatnis {
 	}
 	
 	public void inspectPokemon(Pokemons pokemon) {
-		int lvl = pokemon.getLevel();
-		String moveText = "";
-		for(int slot : availableMoves(pokemon)) {
-			String[] move = getMoveData(pokemon, slot);
-			moveText += "\n- " + move[0] + " (power " + (move[2] == null ? "-" : move[2]) + ")";
+		JPanel inspectPanel = new JPanel(new BorderLayout(12, 12));
+		inspectPanel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+		// Name and type form a clear header for the Pokemon profile.
+		JPanel header = new JPanel(new GridLayout(2, 1, 0, 3));
+		JLabel name = new JLabel(pokemon.getName(), SwingConstants.CENTER);
+		name.setFont(name.getFont().deriveFont(java.awt.Font.BOLD, 22f));
+		JLabel subtitle = new JLabel(pokemon.getType().toUpperCase() + " TYPE  |  LEVEL "
+				+ pokemon.getLevel(), SwingConstants.CENTER);
+		header.add(name);
+		header.add(subtitle);
+		inspectPanel.add(header, BorderLayout.NORTH);
+
+		// Portrait and stats sit next to each other, similar to the battle display.
+		JPanel overview = new JPanel(new BorderLayout(12, 0));
+		JPanel portraitPanel = new JPanel(new BorderLayout());
+		portraitPanel.setBorder(BorderFactory.createTitledBorder("Portrait"));
+		portraitPanel.setPreferredSize(new java.awt.Dimension(225, 225));
+
+		ImageIcon portrait = null;
+		if (pokemon.getImage() != null && pokemon.getImage().getIconWidth() > 0) {
+			portrait = new ImageIcon(pokemon.getImage().getImage()
+					.getScaledInstance(200, -1, Image.SCALE_SMOOTH));
 		}
-		
-		String text = pokemon.getName() + " (" + pokemon.getType() + ")"
-				+ "\nLevel: " + lvl + "   EXP: " + pokemon.getExp() + "/" + pokemon.getExpToLevelUp()
-				+ "\nHP: " + pokemon.getHp() + "/" + pokemon.getMaxHp()
-				+ "\nAttack: " + pokemon.getAttack() + "   Defense: " + pokemon.getDefense()
-				+ "\nStatus: " + statusText(pokemon)
-				+ "\n\nMoves:" + moveText;
-		displayMessage(pokemon.getName(), text, new ImageIcon(pokemon.getImage().getImage().getScaledInstance(200, -1, Image.SCALE_SMOOTH)));
+		JLabel portraitLabel = portrait == null
+				? new JLabel("Image unavailable", SwingConstants.CENTER)
+				: new JLabel(portrait, SwingConstants.CENTER);
+		portraitPanel.add(portraitLabel, BorderLayout.CENTER);
+		overview.add(portraitPanel, BorderLayout.WEST);
+
+		JPanel statsPanel = new JPanel(new GridLayout(0, 2, 8, 8));
+		statsPanel.setBorder(BorderFactory.createTitledBorder("Statistics"));
+		statsPanel.add(createInspectStat("Level", Integer.toString(pokemon.getLevel())));
+		statsPanel.add(createInspectStat("Experience", pokemon.getExp() + " / " + pokemon.getExpToLevelUp()));
+		statsPanel.add(createInspectStat("HP", pokemon.getHp() + " / " + pokemon.getMaxHp()));
+		statsPanel.add(createInspectStat("Attack", Integer.toString(pokemon.getAttack())));
+		statsPanel.add(createInspectStat("Defense", Integer.toString(pokemon.getDefense())));
+		statsPanel.add(createInspectStat("Catch chance", pokemon.getBaseCatchChance() + "%"));
+		statsPanel.add(createInspectStat("Status", statusText(pokemon)));
+		overview.add(statsPanel, BorderLayout.CENTER);
+
+		// Each currently available move gets its own card with description and power.
+		JPanel movesPanel = new JPanel(new BorderLayout(6, 6));
+		movesPanel.setBorder(BorderFactory.createTitledBorder("Moves"));
+		JPanel moveGrid = new JPanel(new GridLayout(0, 2, 8, 8));
+		for (int slot : availableMoves(pokemon)) {
+			String[] move = getMoveData(pokemon, slot);
+			if (move != null) moveGrid.add(createInspectMoveCard(move));
+		}
+		JScrollPane moveScroll = new JScrollPane(moveGrid);
+		moveScroll.setBorder(BorderFactory.createEmptyBorder());
+		moveScroll.setPreferredSize(new java.awt.Dimension(700, 300));
+		movesPanel.add(moveScroll, BorderLayout.CENTER);
+
+		JPanel body = new JPanel();
+		body.setLayout(new javax.swing.BoxLayout(body, javax.swing.BoxLayout.Y_AXIS));
+		body.add(overview);
+		body.add(javax.swing.Box.createVerticalStrut(10));
+		body.add(movesPanel);
+		inspectPanel.add(body, BorderLayout.CENTER);
+		inspectPanel.setPreferredSize(new java.awt.Dimension(760, 650));
+
+		JOptionPane.showMessageDialog(null, inspectPanel, pokemon.getName() + " - Pokemon Profile",
+				JOptionPane.PLAIN_MESSAGE);
+	}
+
+	private JPanel createInspectStat(String label, String value) {
+		JPanel stat = new JPanel(new BorderLayout(2, 3));
+		stat.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEtchedBorder(),
+				BorderFactory.createEmptyBorder(6, 8, 6, 8)));
+		JLabel statName = new JLabel(label.toUpperCase());
+		statName.setFont(statName.getFont().deriveFont(java.awt.Font.PLAIN, 10f));
+		JLabel statValue = new JLabel(value);
+		statValue.setFont(statValue.getFont().deriveFont(java.awt.Font.BOLD, 14f));
+		stat.add(statName, BorderLayout.NORTH);
+		stat.add(statValue, BorderLayout.CENTER);
+		return stat;
+	}
+
+	private JPanel createInspectMoveCard(String[] move) {
+		JPanel card = new JPanel(new BorderLayout(4, 5));
+		card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEtchedBorder(),
+				BorderFactory.createEmptyBorder(7, 8, 7, 8)));
+
+		String powerText = move[2] == null ? "Status move" : "Power: " + move[2];
+		JLabel moveHeader = new JLabel("<html><b>" + escapeHtml(move[0]) + "</b></html>");
+		moveHeader.setFont(moveHeader.getFont().deriveFont(13f));
+		JLabel movePower = new JLabel(powerText);
+		movePower.setFont(movePower.getFont().deriveFont(java.awt.Font.BOLD, 11f));
+		JPanel titlePanel = new JPanel(new BorderLayout(6, 0));
+		titlePanel.add(moveHeader, BorderLayout.CENTER);
+		titlePanel.add(movePower, BorderLayout.EAST);
+
+		JTextArea description = new JTextArea(move[1] == null ? "" : move[1]);
+		description.setEditable(false);
+		description.setLineWrap(true);
+		description.setWrapStyleWord(true);
+		description.setOpaque(false);
+		description.setRows(2);
+		description.setFont(description.getFont().deriveFont(11f));
+
+		JLabel learnedAt = new JLabel("Available from level " + move[3]);
+		learnedAt.setFont(learnedAt.getFont().deriveFont(java.awt.Font.ITALIC, 10f));
+		card.add(titlePanel, BorderLayout.NORTH);
+		card.add(description, BorderLayout.CENTER);
+		card.add(learnedAt, BorderLayout.SOUTH);
+		return card;
+	}
+
+	private String escapeHtml(String text) {
+		return text == null ? "" : text.replace("&", "&amp;").replace("<", "&lt;")
+				.replace(">", "&gt;").replace("\"", "&quot;");
 	}
 	
 	public String[] getMoveData(Pokemons p, int slot) {
@@ -285,10 +446,10 @@ public class Pokedatnis {
 		String log = "A " + wildName + " appeared!\n";
 		while(player.getHp() > 0 && wild.getHp() > 0) {
 			if(player.canAttack()) {
-				String choice = displayList("Battle", log + "\n" + battleLine(player, myName) + "\n"
-						+ battleLine(wild, wildName) + "\n\nChoose a move:", options);
+				String choice = displayBattleOptions(player, wild,
+						log + "\nChoose a move:", options);
 				if(choice == null || choice.equals("Run")) {
-					displayMessage("Battle", "You got away safely.");
+					displayBattleMessage(player, wild, "You got away safely.");
 					return false;
 				}
 				int slot = mySlots.get(Arrays.asList(options).indexOf(choice));
@@ -311,7 +472,8 @@ public class Pokedatnis {
 		}
 		
 		boolean won = player.getHp() > 0;
-		displayMessage("Battle", log + "\n" + (won ? wildName + " fainted!" : myName + " fainted... You blacked out."));
+		displayBattleMessage(player, wild,
+				log + "\n" + (won ? wildName + " fainted!" : myName + " fainted... You blacked out."));
 		return won;
 	}
 	
@@ -330,5 +492,6 @@ public class Pokedatnis {
 			attemptCatch(player, wild, roster);
 		}
 		healPokemon(player);
+		saveRoster(roster); // Saves EXP, level-ups, roster changes and the healed Pokemon.
 	}
 }
