@@ -14,11 +14,18 @@ import javax.swing.JOptionPane;
 
 public class Serialization {
 
+	public static String savePath(String fileName) {
+		return System.getProperty("user.home") + File.separator + ".pokemon_prog" + File.separator + fileName;
+	}
+
 	public static void Serialize(ArrayList<Pokemons> pokemonList, String fName) {
+		File parent = new File(fName).getAbsoluteFile().getParentFile();
+		if (parent != null) parent.mkdirs();
 		try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(fName))) {
 			oos.writeObject(pokemonList);
 		} catch (FileNotFoundException e) {
-			JOptionPane.showMessageDialog(null, "Save file could not be created!", 
+			JOptionPane.showMessageDialog(null, "Save file could not be created!\n"
+					+ new File(fName).getAbsolutePath() + "\n" + e.getMessage(),
 					"Error", JOptionPane.ERROR_MESSAGE);
 		} catch (IOException e) {
 			JOptionPane.showMessageDialog(null, "Error serializing Pokemon data!\n" + e,

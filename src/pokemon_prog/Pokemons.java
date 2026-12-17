@@ -65,12 +65,33 @@ abstract class Pokemons implements Serializable{
 		return image;
 	}
 	
-	/** Looks inside the jar/classpath first, then falls back to a normal file path (running from the IDE). */
 	private static ImageIcon loadIcon(String path) {
 		if(path == null) return null;
-		java.net.URL url = Pokemons.class.getResource("/" + path); // assets/x.png at the jar root
-		if(url == null) url = Pokemons.class.getResource(path);    // assets/ inside the pokemon_prog package
+		java.net.URL url = Pokemons.class.getResource("/" + path);
+		if(url == null) url = Pokemons.class.getResource(path);
+		if(url == null) url = findInJar(path);
 		return url != null ? new ImageIcon(url) : new ImageIcon(path);
+	}
+	
+	private static java.net.URL findInJar(String path) {
+		String wanted = path.substring(path.lastIndexOf('/') + 1).toLowerCase();
+		String baseName = wanted.contains(".") ? wanted.substring(0, wanted.lastIndexOf('.')) : wanted;
+		try {
+			java.io.File jar = new java.io.File(Pokemons.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+			if(!jar.isFile()) return null;
+			try(java.util.jar.JarFile jarFile = new java.util.jar.JarFile(jar)) {
+				java.util.Enumeration<java.util.jar.JarEntry> entries = jarFile.entries();
+				while(entries.hasMoreElements()) {
+					String entry = entries.nextElement().getName();
+					String file = entry.substring(entry.lastIndexOf('/') + 1).toLowerCase();
+					if(file.equals(wanted) || file.matches(java.util.regex.Pattern.quote(baseName) + "\\.(png|jpg|jpeg|gif)"))
+						return Pokemons.class.getResource("/" + entry);
+				}
+			}
+		} catch(Exception e) {
+			// not running from a jar
+		}
+		return null;
 	}
 	
 	protected void resetHp() {

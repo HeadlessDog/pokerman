@@ -20,13 +20,13 @@ import javax.swing.SwingConstants;
 public class Pokedatnis {
 	private static final String[] allSpecies = {"Pikachu", "Eevee", "Charmander", "Squirtle", "Bulbasaur", "Spheal", "Machop", "Ekans", "Sandshrew", "Pidgey", "Abra", "Caterpie", "Geodude", "Gastly", "Dratini", "Murkrow", "Aron", "Clefairy"};
 	private static final Random RANDOM = new Random();
-	private static final String SAVE_FILE = "pokemon_save.dat";
+	private static final String SAVE_FILE = Serialization.savePath("pokemon_save.dat");
 	
 	public static void main(String[] args) {
 		Pokedatnis game = new Pokedatnis();
 		ArrayList<Pokemons> roster = Serialization.Deserialize(SAVE_FILE);
 		if (roster.isEmpty())
-			roster.add(new Pikachu()); // New game: give the player a starter Pokemon.
+			roster.add(new Pikachu());
 		game.mainMenu(roster);
 	}
 	
@@ -38,7 +38,7 @@ public class Pokedatnis {
 				JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
 				null,
 				options, options[0]);
-		if(answerIdx < 0) return null; // dialog closed
+		if(answerIdx < 0) return null;
 		return options[answerIdx];
 	}
 	
@@ -51,7 +51,6 @@ public class Pokedatnis {
 				options, options[0]);
 	}
 
-	// Displays both combatants and their current battle information in the move menu.
 	private String displayBattleOptions(Pokemons player, Pokemons wild, String text, String[] options) {
 		JPanel battlePanel = createBattlePanel(player, wild, text);
 		Object choice = JOptionPane.showInputDialog(null, battlePanel, "Battle",
@@ -59,7 +58,6 @@ public class Pokedatnis {
 		return choice == null ? null : choice.toString();
 	}
 
-	// Shows the same two-Pokemon layout for battle messages, including the final result.
 	private void displayBattleMessage(Pokemons player, Pokemons wild, String text) {
 		JOptionPane.showMessageDialog(null, createBattlePanel(player, wild, text),
 				"Battle", JOptionPane.PLAIN_MESSAGE);
@@ -204,7 +202,6 @@ public class Pokedatnis {
 		JPanel inspectPanel = new JPanel(new BorderLayout(12, 12));
 		inspectPanel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
-		// Name and type form a clear header for the Pokemon profile.
 		JPanel header = new JPanel(new GridLayout(2, 1, 0, 3));
 		JLabel name = new JLabel(pokemon.getName(), SwingConstants.CENTER);
 		name.setFont(name.getFont().deriveFont(java.awt.Font.BOLD, 22f));
@@ -214,7 +211,6 @@ public class Pokedatnis {
 		header.add(subtitle);
 		inspectPanel.add(header, BorderLayout.NORTH);
 
-		// Portrait and stats sit next to each other, similar to the battle display.
 		JPanel overview = new JPanel(new BorderLayout(12, 0));
 		JPanel portraitPanel = new JPanel(new BorderLayout());
 		portraitPanel.setBorder(BorderFactory.createTitledBorder("Portrait"));
@@ -251,7 +247,6 @@ public class Pokedatnis {
 		statsContainer.add(statsPanel, BorderLayout.CENTER);
 		overview.add(statsContainer, BorderLayout.CENTER);
 
-		// Each currently available move gets its own card with description and power.
 		JPanel movesPanel = new JPanel(new BorderLayout(6, 6));
 		movesPanel.setBorder(BorderFactory.createTitledBorder("Moves"));
 		JPanel moveGrid = new JPanel(new GridLayout(0, 2, 8, 8));
@@ -398,7 +393,7 @@ public class Pokedatnis {
 		Pokemons wild = createPokemonObject(allSpecies[RANDOM.nextInt(allSpecies.length)]);
 		int level = Math.max(1, playerLevel + RANDOM.nextInt(5) - 2);
 		
-		int guard = 0; // levels are gained through exp
+		int guard = 0;
 		while(wild.getLevel() < level && guard++ < 200)
 			wild.addExp(wild.getExpToLevelUp());
 		return wild;
@@ -415,7 +410,7 @@ public class Pokedatnis {
 		if(r[0] != null && damage == 0)
 			return log + "It doesn't affect " + targetName + "...";
 		
-		// attemptDamage rolls the dodge chance; 0 damage is used for moves that only apply effects
+
 		if(!target.attemptDamage(damage))
 			return log + targetName + " dodged!";
 		
@@ -501,6 +496,6 @@ public class Pokedatnis {
 			attemptCatch(player, wild, roster);
 		}
 		healPokemon(player);
-		saveRoster(roster); // Saves EXP, level-ups, roster changes and the healed Pokemon.
+		saveRoster(roster);
 	}
 }
