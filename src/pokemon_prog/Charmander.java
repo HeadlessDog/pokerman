@@ -1,12 +1,10 @@
 package pokemon_prog;
 
-import javax.swing.ImageIcon;
-
 public class Charmander extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Charmander() {
-		super("Charmander", 39, "Fire", new ImageIcon("assets/charmander.jpg"), "Medium Slow", 62, 52, 43, 45);
+		super("Charmander", 39, "Fire", "assets/charmander.jpg", "Medium Slow", 62, 52, 43, 45);
 	}
 
 	public String[] getMove1Data(int level) {

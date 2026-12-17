@@ -1,12 +1,10 @@
 package pokemon_prog;
 
-import javax.swing.ImageIcon;
-
 public class Squirtle extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Squirtle() {
-		super("Squirtle", 44, "Water", new ImageIcon("assets/squirtle.jpg"), "Medium Slow", 63, 48, 65, 45);
+		super("Squirtle", 44, "Water", "assets/squirtle.jpg", "Medium Slow", 63, 48, 65, 45);
 	}
 
 	public String[] getMove1Data(int level) {

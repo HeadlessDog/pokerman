@@ -1,12 +1,10 @@
 package pokemon_prog;
 
-import javax.swing.ImageIcon;
-
 public class Abra extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Abra() {
-		super("Abra", 25, "Psychic", new ImageIcon("assets/abra.jpg"), "Medium Slow", 62, 20, 15, 200);
+		super("Abra", 25, "Psychic", "assets/abra.jpg", "Medium Slow", 62, 20, 15, 200);
 	}
 
 	public String[] getMove1Data(int level) {

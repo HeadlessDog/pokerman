@@ -1,12 +1,10 @@
 package pokemon_prog;
 
-import javax.swing.ImageIcon;
-
 public class Dratini extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Dratini() {
-		super("Dratini", 41, "Dragon", new ImageIcon("assets/dratini.png"), "Slow", 60, 64, 45, 45);
+		super("Dratini", 41, "Dragon", "assets/dratini.png", "Slow", 60, 64, 45, 45);
 	}
 
 	public String[] getMove1Data(int level) {

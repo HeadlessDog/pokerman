@@ -1,12 +1,10 @@
 package pokemon_prog;
 
-import javax.swing.ImageIcon;
-
 public class Bulbasaur extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Bulbasaur() {
-		super("Bulbasaur", 45, "Grass", new ImageIcon("assets/bulbasaur.jpg"), "Medium Slow", 64, 49, 49, 45);
+		super("Bulbasaur", 45, "Grass", "assets/bulbasaur.jpg", "Medium Slow", 64, 49, 49, 45);
 	}
 
 	public String[] getMove1Data(int level) {

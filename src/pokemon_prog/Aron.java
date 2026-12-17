@@ -1,12 +1,10 @@
 package pokemon_prog;
 
-import javax.swing.ImageIcon;
-
 public class Aron extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Aron() {
-		super("Aron", 50, "Steel", new ImageIcon("assets/aron.jpg"), "Slow", 66, 70, 100, 180);
+		super("Aron", 50, "Steel", "assets/aron.jpg", "Slow", 66, 70, 100, 180);
 	}
 
 	public String[] getMove1Data(int level) {

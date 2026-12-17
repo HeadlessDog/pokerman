@@ -1,12 +1,10 @@
 package pokemon_prog;
 
-import javax.swing.ImageIcon;
-
 public class Spheal extends Pokemons {
 	private static final long serialVersionUID = 1L;
 
 	public Spheal() {
-		super("Spheal", 70, "Ice", new ImageIcon("assets/spheal.jpg"), "Medium Slow", 65, 40, 50, 255);
+		super("Spheal", 70, "Ice", "assets/spheal.jpg", "Medium Slow", 65, 40, 50, 255);
 	}
 
 	public String[] getMove1Data(int level) {

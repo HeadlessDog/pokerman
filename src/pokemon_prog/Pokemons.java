@@ -21,18 +21,19 @@ abstract class Pokemons implements Serializable{
 	private int baseAttack, baseDefense;
 	private int baseCatchChance;
 	private int attack, defense;
-	private ImageIcon image;
+	private String imagePath;
+	private transient ImageIcon image; // reloaded from imagePath, never saved
 	private int killBaseExp;
 	private String expGroup;
 	
-	protected Pokemons(String name, int basehp, String type, ImageIcon image,
+	protected Pokemons(String name, int basehp, String type, String imagePath,
 			String expGroup, int killBaseExp, int baseAttack, int baseDefense, int baseCatchChance) {
 		this.name = name;
 		this.maxhp = calculateMaxHp(level);
 		this.basehp = basehp;
 		resetHp();
 		this.type = type;
-		this.image = image;
+		this.imagePath = imagePath;
 		this.expGroup = expGroup;
 		this.killBaseExp = killBaseExp;
 		this.level = 1;
@@ -59,7 +60,18 @@ abstract class Pokemons implements Serializable{
 	public int getDeathExp() {return killBaseExp*level/7;}
 	public String getType() {return type;}
 	public boolean[] getStatus() {return new boolean[] {paralysis, burn, poison, sleep, freeze, unconscious};}
-	public ImageIcon getImage() {return image;}
+	public ImageIcon getImage() {
+		if(image == null) image = loadIcon(imagePath);
+		return image;
+	}
+	
+	/** Looks inside the jar/classpath first, then falls back to a normal file path (running from the IDE). */
+	private static ImageIcon loadIcon(String path) {
+		if(path == null) return null;
+		java.net.URL url = Pokemons.class.getResource("/" + path); // assets/x.png at the jar root
+		if(url == null) url = Pokemons.class.getResource(path);    // assets/ inside the pokemon_prog package
+		return url != null ? new ImageIcon(url) : new ImageIcon(path);
+	}
 	
 	protected void resetHp() {
 		currenthp = maxhp;

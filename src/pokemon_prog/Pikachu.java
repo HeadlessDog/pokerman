@@ -1,12 +1,10 @@
 package pokemon_prog;
 
-import javax.swing.ImageIcon;
-
 public class Pikachu extends Pokemons {
 	private static final long serialVersionUID = -3798434616429341358L;
 
 	public Pikachu() {
-		super("Pikachu", 35, "Electric", new ImageIcon("assets/pikachu.png"), "Medium Fast", 82, 55, 40, 75);
+		super("Pikachu", 35, "Electric", "assets/pikachu.png", "Medium Fast", 82, 55, 40, 75);
 	}
 
 	public String[] getMove1Data(int level) {
